@@ -1,0 +1,85 @@
+STRUQ BRAND AUDIT: ONLINE ENGINE
+================================
+
+ALREADY LIVE: the engine is deployed on your Vercel account as the project
+"struq-audit" at  https://struq-audit.vercel.app  (files: brand-audit/vercel/).
+assets/js/struq-audit-config.js already points the site at it, so nothing
+below is required. Optional extras on Vercel (Project > Settings >
+Environment Variables, then redeploy):
+  ALLOWED_ORIGINS   https://struqstudio.com,https://www.struqstudio.com
+                    (set this once the site is live, so only your site can use it)
+  ANTHROPIC_API_KEY turns on the AI-written review
+  RESEND_API_KEY + NOTIFY_EMAIL + FROM_EMAIL  emails you every audit
+The Cloudflare steps below are an alternative home for the same engine.
+
+
+What this does
+--------------
+Makes the brand audit work on any host, even before your cPanel hosting
+is renewed, as long as the visitor has internet. The visitor's browser
+does the brand analysis; a small free Cloudflare "Worker" fetches the
+website safely, keeps your API keys secret, and emails you each lead.
+The PHP engine (brand-audit/engine.php) stays as a backup.
+
+Cloudflare's free plan allows 100,000 requests a day, far more than you need.
+
+
+1. Create the Worker
+--------------------
+ a. Sign up or log in at https://dash.cloudflare.com (free plan is fine).
+ b. Left menu: Compute (Workers) > Workers & Pages > Create > Create Worker.
+ c. Name it:  struq-audit   then click Deploy.
+ d. Click "Edit code". Delete everything in the editor, paste the whole
+    contents of  brand-audit/worker/worker.js  and click Deploy.
+ e. Copy the Worker's address shown at the top, it looks like:
+        https://struq-audit.YOURNAME.workers.dev
+ f. Check it: open  https://struq-audit.YOURNAME.workers.dev/health
+    You should see  {"ok":true,"engine":"struq-worker",...}
+
+
+2. Settings (Worker > Settings > Variables and Secrets > Add)
+-------------------------------------------------------------
+ Type "Text":
+   ALLOWED_ORIGINS   https://struqstudio.com,https://www.struqstudio.com
+                     (while testing on another address, use  *  then
+                     switch back to your domains when the site is live)
+   AUDITS_PER_HOUR   5
+
+ Optional, for the AI-written review (type "Secret"):
+   ANTHROPIC_API_KEY your key from console.anthropic.com
+   ANTHROPIC_MODEL   claude-sonnet-5-5   (Text; this is the default)
+
+ Optional, to get an email for every audit (free at resend.com):
+   RESEND_API_KEY    your Resend key (Secret)
+   NOTIFY_EMAIL      hello@struqstudio.com (Text)
+   FROM_EMAIL        audit@struqstudio.com (Text; the domain must be
+                     verified in Resend. Until then use onboarding@resend.dev
+                     and set NOTIFY_EMAIL to the email you signed up with.)
+
+ Click Deploy after adding them.
+
+
+3. Optional: keep a list of leads and a firm rate limit
+-------------------------------------------------------
+ a. Storage & Databases > KV > Create:  struq-audit-leads  and  struq-audit-rate
+ b. Worker > Settings > Bindings > Add > KV namespace:
+       Variable name LEADS  ->  struq-audit-leads
+       Variable name RATE   ->  struq-audit-rate
+ c. Deploy. Every audit is then saved; open the LEADS namespace to read them.
+ (Without RATE the Worker still limits visitors, just less strictly.)
+
+
+4. Connect the website
+----------------------
+ Open  assets/js/struq-audit-config.js  and paste your Worker address:
+     window.STRUQ_AUDIT_WORKER = 'https://struq-audit.YOURNAME.workers.dev';
+ Upload the site. That's it: the audit now runs wherever the site is hosted.
+
+
+How the two engines work together
+---------------------------------
+ - Worker address set   -> the Worker runs the audit (any host).
+ - Worker unreachable   -> the page quietly tries brand-audit/engine.php.
+ - Neither available    -> the page says the engine isn't connected yet
+                           and points to the example report.
+ Both engines use the same checks and scoring, so reports match.

@@ -1,0 +1,22 @@
+# Only needed if you deploy with the Wrangler command line. The dashboard steps in SETUP.txt don't need it.
+name = "struq-audit"
+main = "worker.js"
+compatibility_date = "2026-06-01"
+
+[vars]
+ALLOWED_ORIGINS = "https://your-site.com"
+NOTIFY_EMAIL = "you@example.com"
+FROM_EMAIL = "audit@example.com"
+AUDITS_PER_HOUR = "5"
+
+# Optional: uncomment after creating the KV namespaces (wrangler kv namespace create RATE / LEADS)
+# [[kv_namespaces]]
+# binding = "RATE"
+# id = "paste-id-here"
+# [[kv_namespaces]]
+# binding = "LEADS"
+# id = "paste-id-here"
+
+# Secrets are set separately and never written here:
+#   wrangler secret put ANTHROPIC_API_KEY
+#   wrangler secret put RESEND_API_KEY
