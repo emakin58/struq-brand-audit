@@ -20,3 +20,17 @@ Thanks for helping. This project is small and new, so every issue and pull reque
 - Measure, don't guess. If the engine can't tell, it should say so rather than invent a result.
 - No keys in client code, ever.
 - Keep the report readable by people who aren't designers.
+
+## Running the offline fixtures
+
+The fixture suite uses Node.js 22 or later and Chromium:
+
+```sh
+npm ci
+npx playwright install chromium
+npm test
+```
+
+The tests stub remote requests and use synthetic saved HTML. They exercise the
+`/site` verdicts against both server builds and check the client report in an
+offline browser. Browser installation is only required for initial setup.

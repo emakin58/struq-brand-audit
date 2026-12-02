@@ -1,0 +1,14 @@
+{
+  "name": "struq-brand-audit-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/audit.test.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.59.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
