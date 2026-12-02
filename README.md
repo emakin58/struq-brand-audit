@@ -27,6 +27,8 @@ server/vercel/               Vercel serverless edition (live)
   lib/engine.js              fetches and vets the site, Brandfetch lookup, logo fetch, rate limit, leads
   api/*.js                   /api/site  /api/images  /api/finish  /api/health
 server/cloudflare-worker/    the same engine as a Cloudflare Worker
+example/index.html           a minimal page that embeds the audit
+docs/how-it-works.md         vetting codes, measurement, the colour rule, scoring
 ```
 
 The server only fetches public pages. It refuses private network addresses and URLs with credentials. Keys live in environment variables and never reach the browser.
@@ -35,11 +37,11 @@ The server only fetches public pages. It refuses private network addresses and U
 
 1. Deploy `server/vercel` as a Vercel project, or `server/cloudflare-worker` as a Worker (see `SETUP.txt`).
 2. Optional environment variables: `ALLOWED_ORIGINS`, `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`, `BRANDFETCH_API_KEY`, `RESEND_API_KEY`, `NOTIFY_EMAIL`, `FROM_EMAIL`, `AUDITS_PER_HOUR`.
-3. Load the three `client/` scripts on your page and set `STRUQ_AUDIT_WORKER` to your endpoint.
+3. Load `client/struq-audit.css` and the `client/` scripts on your page, and set `STRUQ_AUDIT_WORKER` to your endpoint (see `example/index.html`).
 
 ## Status
 
-This is young (released December 2026). Issues and pull requests are welcome, especially:
+This is young (released December 2026). Issues and pull requests are welcome (see [CONTRIBUTING.md](CONTRIBUTING.md)), especially:
 
 - better logo detection;
 - more parked-domain patterns;

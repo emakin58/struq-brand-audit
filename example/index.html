@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Brand audit example</title>
+  <link rel="stylesheet" href="../client/struq-audit.css">
+</head>
+<body>
+  <!-- The audit form and report render here. data-call is where "Book a free call" links to. -->
+  <div class="sa" data-sa data-call="mailto:you@example.com"></div>
+
+  <script>
+    // Point the client at your deployed server (see README "Run your own").
+    window.STRUQ_AUDIT_WORKER = 'https://your-project.vercel.app/api';
+  </script>
+  <script src="../client/struq-audit-engine.js"></script>
+  <script src="../client/struq-audit.js"></script>
+</body>
+</html>
