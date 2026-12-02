@@ -128,13 +128,24 @@
     /* ---------------- progress ---------------- */
     var timer = null;
     function showProgress(hasPosts) {
-      var items = STEPS.filter(function (s) { return hasPosts || s !== 'Reviewing your posts'; }).map(function (s) { return el('li', null, [el('i'), s]); });
+      var stepLabels = STEPS.filter(function (s) { return hasPosts || s !== 'Reviewing your posts'; });
+      var items = stepLabels.map(function (s) { return el('li', null, [el('i', { 'aria-hidden': 'true' }), s]); });
+      var liveStep = el('p', { class: 'sa-sr-only', 'aria-live': 'polite' });
       stage.innerHTML = '';
-      stage.appendChild(el('div', { class: 'sa-progress', 'aria-live': 'polite' }, [el('h3', { text: 'Auditing ' + (url.value.trim().replace(/^https?:\/\//, '').replace(/\/.*$/, '') || 'your brand') + '…' }), el('ul', { class: 'sa-steps' }, items)]));
+      stage.appendChild(el('div', { class: 'sa-progress' }, [el('h3', { text: 'Auditing ' + (url.value.trim().replace(/^https?:\/\//, '').replace(/\/.*$/, '') || 'your brand') + '…' }), liveStep, el('ul', { class: 'sa-steps' }, items)]));
       var k = 0;
       items[0].className = 'sa-now';
+      items[0].setAttribute('aria-current', 'step');
+      liveStep.textContent = stepLabels[0];
       timer = setInterval(function () {
-        if (k < items.length - 1) { items[k].className = 'sa-done'; k++; items[k].className = 'sa-now'; }
+        if (k < items.length - 1) {
+          items[k].className = 'sa-done';
+          items[k].removeAttribute('aria-current');
+          k++;
+          items[k].className = 'sa-now';
+          items[k].setAttribute('aria-current', 'step');
+          liveStep.textContent = stepLabels[k];
+        }
       }, 2600);
       stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
@@ -247,8 +258,8 @@
           el('div', null, [el('small', { text: 'Logo' }), logoBox]),
           el('div', null, [el('small', { text: 'Brand colours' }), (r.palette.length || (r.neutrals || []).length) ? el('div', { class: 'sa-swatches' }, r.palette.map(function (h, i) {
             var from = (r.paletteSources && r.paletteSources[i]) || [], names = { logo: 'Logo', brandfetch: 'Brandfetch', posts: 'Posts', site: 'Website' };
-            return el('span', null, [el('i', { style: 'background:' + h }), el('span', { class: 'sa-sw-txt' }, [h, from.length ? el('em', { class: 'sa-from', text: from.map(function (k) { return names[k]; }).join(' · ') }) : null])]);
-          }).concat((r.neutrals || []).map(function (h) { return el('span', null, [el('i', { style: 'background:' + h }), el('span', { class: 'sa-sw-txt' }, [h, r.paletteSources ? el('em', { class: 'sa-from', text: 'Neutral' }) : null])]); }))) : el('span', { class: 'sa-none', text: 'No clear brand colours found' })]),
+            return el('span', null, [el('i', { style: 'background:' + h, 'aria-hidden': 'true' }), el('span', { class: 'sa-sw-txt' }, [h, from.length ? el('em', { class: 'sa-from', text: from.map(function (k) { return names[k]; }).join(' · ') }) : null])]);
+          }).concat((r.neutrals || []).map(function (h) { return el('span', null, [el('i', { style: 'background:' + h, 'aria-hidden': 'true' }), el('span', { class: 'sa-sw-txt' }, [h, r.paletteSources ? el('em', { class: 'sa-from', text: 'Neutral' }) : null])]); }))) : el('span', { class: 'sa-none', text: 'No clear brand colours found' })]),
           el('div', null, [el('small', { text: 'Typefaces' }), r.fonts.length ? el('div', { class: 'sa-fonts' }, r.fonts.map(function (f) { return el('span', { text: f }); })) : el('span', { class: 'sa-none', text: 'System fonts only' })])
         ]),
         r.source ? el('p', { class: 'sa-source', text: (r.source.redirected ? r.source.redirected.from + ' sends visitors to ' + r.source.redirected.to + ', so that is the site we audited. ' : '')
@@ -316,14 +327,15 @@
       ]));
       body.appendChild(el('p', { class: 'sa-note', text: r.ai ? 'Measured checks plus an AI review of the site, its share image and your posts. A Struq strategist reviews every audit.' : 'Every score above comes from checks measured on the live site and your answers. A Struq strategist reviews every audit.' }));
 
-      var report = el('section', { class: 'sa-report', 'aria-label': 'Brand audit report' }, [
-        el('span', { class: 'square-shape top-left' }), el('span', { class: 'square-shape top-right' }), el('span', { class: 'square-shape bottom-left' }), el('span', { class: 'square-shape bottom-right' }),
+      var report = el('section', { class: 'sa-report', 'aria-label': 'Brand audit report', tabindex: '-1' }, [
+        el('span', { class: 'square-shape top-left', 'aria-hidden': 'true' }), el('span', { class: 'square-shape top-right', 'aria-hidden': 'true' }), el('span', { class: 'square-shape bottom-left', 'aria-hidden': 'true' }), el('span', { class: 'square-shape bottom-right', 'aria-hidden': 'true' }),
         el('div', { class: 'sa-bar' }, [el('span', null, ['Brand audit / ', el('b', { text: r.brand.host })]), el('span', { text: 'Checked ' + r.brand.checked })]),
         body
       ]);
       stage.innerHTML = '';
       stage.appendChild(report);
       report.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      report.focus({ preventScroll: true });
     }
   }
 
